@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Start - Crusherfire Utility Modules</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="logo">
+            <h2>🔧 Utility Modules</h2>
+        </div>
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="installation.html">Installation</a></li>
+                <li><a href="quick-start.html" class="active">Quick Start</a></li>
+            </ul>
+        </div>
+        <div class="nav-section">
+            <h3>Module Utils</h3>
+            <ul>
+                <li><a href="modules/signal.html">Signal</a></li>
+                <li><a href="modules/trove.html">Trove</a></li>
+                <li><a href="modules/spring.html">Spring</a></li>
+                <li><a href="modules/promise.html">Promise</a></li>
+                <li><a href="modules/binder.html">Binder</a></li>
+                <li><a href="modules/timer.html">Timer</a></li>
+                <li><a href="modules/scheduler.html">Scheduler</a></li>
+                <li><a href="modules/cache.html">Cache</a></li>
+                <li><a href="modules/logger.html">Logger</a></li>
+                <li><a href="modules/quaternion.html">Quaternion</a></li>
+                <li><a href="modules/proxy.html">Proxy</a></li>
+                <li><a href="modules/more-modules.html">More Modules...</a></li>
+            </ul>
+        </div>
+        <div class="nav-section">
+            <h3>Function Utils</h3>
+            <ul>
+                <li><a href="functions/table.html">Table</a></li>
+                <li><a href="functions/vector.html">Vector</a></li>
+                <li><a href="functions/math.html">Math</a></li>
+                <li><a href="functions/color.html">Color</a></li>
+                <li><a href="functions/format.html">Format</a></li>
+                <li><a href="functions/character.html">Character</a></li>
+                <li><a href="functions/player.html">Player</a></li>
+                <li><a href="functions/more-functions.html">More Functions...</a></li>
+            </ul>
+        </div>
+        <div class="nav-section">
+            <h3>Client Utils</h3>
+            <ul>
+                <li><a href="client/gui-wrapper.html">GUI Wrappers</a></li>
+                <li><a href="client/icon.html">Icon</a></li>
+                <li><a href="client/cinematic.html">Cinematic</a></li>
+                <li><a href="client/easy-visuals.html">Easy Visuals</a></li>
+                <li><a href="client/lightning.html">Lightning Effects</a></li>
+                <li><a href="client/parallax.html">Parallax Windows</a></li>
+                <li><a href="client/streamable.html">Streamable</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="content">
+        <h1>Quick Start Guide</h1>
+        <p>This guide will walk you through using some of the most popular utilities in the collection. By the end, you'll understand how to integrate these tools into your Roblox projects.</p>
+
+        <section>
+            <h2>Your First Signal</h2>
+            <p>Signals are custom events that offer better performance and more features than Roblox's built-in events.</p>
+
+            <div class="api-section">
+                <h3>Basic Signal Usage</h3>
+                <pre><code class="language-lua">local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ModuleUtils = require(ReplicatedStorage.Utilities.ModuleUtils)
+
+-- Create a new signal
+local playerJoined = ModuleUtils.Signal.new()
+
+-- Connect a listener
+local connection = playerJoined:Connect(function(playerName, level)
+    print(playerName .. " joined at level " .. level)
+end)
+
+-- Fire the signal
+playerJoined:Fire("CrusherFire", 50)
+-- Output: CrusherFire joined at level 50
+
+-- Disconnect when done
+connection:Disconnect()</code></pre>
+            </div>
+
+            <div class="tip">
+                <strong>Tip:</strong> Signals support multiple listeners, type-safe parameters, and efficient memory management.
+            </div>
+        </section>
+
+        <section>
+            <h2>Managing Resources with Trove</h2>
+            <p>Trove automatically cleans up connections, instances, and other resources when you're done with them.</p>
+
+            <div class="api-section">
+                <h3>Basic Trove Usage</h3>
+                <pre><code class="language-lua">local ModuleUtils = require(ReplicatedStorage.Utilities.ModuleUtils)
+
+-- Create a trove
+local trove = ModuleUtils.Trove.new()
+
+-- Add resources to auto-cleanup
+local part = Instance.new("Part")
+part.Parent = workspace
+trove:Add(part) -- Will be destroyed when trove is destroyed
+
+-- Add connections
+local signal = ModuleUtils.Signal.new()
+trove:Connect(signal, function()
+    print("Signal fired!")
+end)
+
+-- Add a cleanup function
+trove:Add(function()
+    print("Custom cleanup!")
+end)
+
+-- Clean up everything at once
+trove:Destroy()
+-- Part is destroyed, connections are disconnected, cleanup function runs</code></pre>
+            </div>
+
+            <div class="info">
+                <strong>Why use Trove?</strong> It prevents memory leaks and makes your code cleaner by centralizing cleanup logic.
+            </div>
+        </section>
+
+        <section>
+            <h2>Working with Tables</h2>
+            <p>FunctionUtils provides powerful table manipulation functions similar to JavaScript or Python.</p>
+
+            <div class="api-section">
+                <h3>Table Utilities Example</h3>
+                <pre><code class="language-lua">local FunctionUtils = require(ReplicatedStorage.Utilities.FunctionUtils)
+local Table = FunctionUtils.Table
+
+-- Map: Transform each element
+local numbers = {1, 2, 3, 4, 5}
+local doubled = Table.Map(numbers, function(num)
+    return num * 2
+end)
+-- Result: {2, 4, 6, 8, 10}
+
+-- Filter: Keep only matching elements
+local evenNumbers = Table.Filter(numbers, function(num)
+    return num % 2 == 0
+end)
+-- Result: {2, 4}
+
+-- Reduce: Combine elements
+local sum = Table.Reduce(numbers, function(acc, num)
+    return acc + num
+end, 0)
+-- Result: 15
+
+-- Find: Get first matching element
+local firstEven = Table.Find(numbers, function(num)
+    return num % 2 == 0
+end)
+-- Result: 2</code></pre>
+            </div>
+        </section>
+
+        <section>
+            <h2>Smooth Animations with Spring</h2>
+            <p>Springs create natural, physics-based animations that feel more organic than tweens.</p>
+
+            <div class="api-section">
+                <h3>Spring Animation Example</h3>
+                <pre><code class="language-lua">local RunService = game:GetService("RunService")
+local ModuleUtils = require(ReplicatedStorage.Utilities.ModuleUtils)
+
+-- Create a spring for a number value
+local spring = ModuleUtils.Spring.new(0) -- Starts at 0
+
+-- Configure spring properties
+spring.Speed = 10  -- How fast it moves
+spring.Damper = 1  -- How bouncy (0-1, 1 = no bounce)
+
+-- Set target value
+spring.Target = 100
+
+-- Update every frame
+RunService.Heartbeat:Connect(function(dt)
+    local currentValue = spring:Update(dt)
+    print("Current:", currentValue)
+    
+    -- Use for any property
+    somePart.Position = Vector3.new(currentValue, 0, 0)
+end)</code></pre>
+
+                <h3>Vector3 Spring Example</h3>
+                <pre><code class="language-lua">-- Springs work with Vector3 too!
+local positionSpring = ModuleUtils.Spring.new(Vector3.zero)
+positionSpring.Target = Vector3.new(10, 5, 0)
+
+RunService.Heartbeat:Connect(function(dt)
+    part.Position = positionSpring:Update(dt)
+end)</code></pre>
+            </div>
+        </section>
+
+        <section>
+            <h2>Combining Utilities: Practical Example</h2>
+            <p>Here's a real-world example that combines multiple utilities to create a damage indicator system.</p>
+
+            <div class="api-section">
+                <h3>Damage Indicator System</h3>
+                <pre><code class="language-lua">local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local ModuleUtils = require(ReplicatedStorage.Utilities.ModuleUtils)
+local FunctionUtils = require(ReplicatedStorage.Utilities.FunctionUtils)
+
+-- Damage Indicator Class
+local DamageIndicator = {}
+DamageIndicator.__index = DamageIndicator
+
+function DamageIndicator.new(position: Vector3, damage: number)
+    local self = setmetatable({}, DamageIndicator)
+    
+    -- Use Trove for cleanup
+    self.Trove = ModuleUtils.Trove.new()
+    
+    -- Create UI
+    local gui = Instance.new("BillboardGui")
+    gui.Size = UDim2.new(4, 0, 2, 0)
+    gui.StudsOffset = Vector3.new(0, 3, 0)
+    gui.Parent = workspace
+    self.Trove:Add(gui)
+    
+    local label = Instance.new("TextLabel")
+    label.Text = "-" .. damage
+    label.Size = UDim2.new(1, 0, 1, 0)
+    label.BackgroundTransparency = 1
+    label.TextColor3 = Color3.new(1, 0, 0)
+    label.TextScaled = true
+    label.Parent = gui
+    
+    -- Use Spring for smooth animation
+    local ySpring = ModuleUtils.Spring.new(position.Y)
+    ySpring.Speed = 5
+    ySpring.Target = position.Y + 5
+    
+    -- Update loop
+    local connection = self.Trove:Connect(RunService.Heartbeat, function(dt)
+        local currentY = ySpring:Update(dt)
+        gui.StudsOffset = Vector3.new(0, currentY - position.Y, 0)
+        
+        -- Fade out
+        label.TextTransparency = label.TextTransparency + dt * 0.5
+        if label.TextTransparency >= 1 then
+            self:Destroy()
+        end
+    end)
+    
+    return self
+end
+
+function DamageIndicator:Destroy()
+    self.Trove:Destroy()
+end
+
+-- Usage
+local indicator = DamageIndicator.new(Vector3.new(0, 10, 0), 25)</code></pre>
+            </div>
+
+            <p>This example demonstrates:</p>
+            <ul>
+                <li><strong>Trove:</strong> Manages all resources (GUI, connections)</li>
+                <li><strong>Spring:</strong> Creates smooth upward motion</li>
+                <li><strong>Signal:</strong> Could be added for damage events</li>
+                <li><strong>Table:</strong> Could batch multiple indicators efficiently</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Best Practices</h2>
+            
+            <div class="category-section">
+                <h3>✅ Do's</h3>
+                <ul>
+                    <li>Use Trove for automatic cleanup of resources</li>
+                    <li>Type your signals for better autocomplete: <code>Signal&lt;string, number&gt;</code></li>
+                    <li>Disconnect event connections when no longer needed</li>
+                    <li>Use Springs for natural animations instead of rigid tweens</li>
+                    <li>Import only the utilities you need for better performance</li>
+                </ul>
+            </div>
+
+            <div class="category-section">
+                <h3>❌ Don'ts</h3>
+                <ul>
+                    <li>Don't forget to clean up connections (use Trove!)</li>
+                    <li>Don't fire signals in tight loops without throttling</li>
+                    <li>Don't update springs every frame if the value hasn't changed</li>
+                    <li>Don't mix utility patterns inconsistently across your codebase</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>Common Patterns</h2>
+
+            <div class="api-section">
+                <h3>Pattern: Component with Lifecycle</h3>
+                <pre><code class="language-lua">local Component = {}
+Component.__index = Component
+
+function Component.new(instance)
+    local self = setmetatable({}, Component)
+    
+    self.Instance = instance
+    self.Trove = ModuleUtils.Trove.new()
+    
+    -- Signals for events
+    self.Activated = ModuleUtils.Signal.new()
+    self.Destroyed = ModuleUtils.Signal.new()
+    
+    -- Add signals to trove for cleanup
+    self.Trove:Add(self.Activated)
+    self.Trove:Add(self.Destroyed)
+    
+    -- Setup component
+    self:_setup()
+    
+    return self
+end
+
+function Component:_setup()
+    -- Component-specific setup
+    self.Trove:Connect(self.Instance.Touched, function(hit)
+        self.Activated:Fire(hit)
+    end)
+end
+
+function Component:Destroy()
+    self.Destroyed:Fire()
+    self.Trove:Destroy()
+end
+
+return Component</code></pre>
+            </div>
+        </section>
+
+        <section class="next-steps">
+            <h2>Next Steps</h2>
+            <div class="step-cards">
+                <a href="modules/signal.html" class="step-card">
+                    <h3>Deep Dive: Signal</h3>
+                    <p>Learn all Signal features and advanced patterns</p>
+                </a>
+                <a href="modules/trove.html" class="step-card">
+                    <h3>Deep Dive: Trove</h3>
+                    <p>Master resource lifecycle management</p>
+                </a>
+                <a href="functions/table.html" class="step-card">
+                    <h3>Explore Table Utils</h3>
+                    <p>See all available table manipulation functions</p>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/lua.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

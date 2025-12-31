@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signal - Crusherfire Utility Modules</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="logo">
+            <h2>🔧 Utility Modules</h2>
+        </div>
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../installation.html">Installation</a></li>
+                <li><a href="../quick-start.html">Quick Start</a></li>
+            </ul>
+        </div>
+        <div class="nav-section">
+            <h3>Module Utils</h3>
+            <ul>
+                <li><a href="signal.html" class="active">Signal</a></li>
+                <li><a href="trove.html">Trove</a></li>
+                <li><a href="spring.html">Spring</a></li>
+                <li><a href="promise.html">Promise</a></li>
+                <li><a href="binder.html">Binder</a></li>
+                <li><a href="timer.html">Timer</a></li>
+                <li><a href="more-modules.html">More Modules...</a></li>
+            </ul>
+        </div>
+        <div class="nav-section">
+            <h3>Function Utils</h3>
+            <ul>
+                <li><a href="../functions/table.html">Table</a></li>
+                <li><a href="../functions/vector.html">Vector</a></li>
+                <li><a href="../functions/math.html">Math</a></li>
+                <li><a href="../functions/color.html">Color</a></li>
+            </ul>
+        </div>
+        <div class="nav-section">
+            <h3>Client Utils</h3>
+            <ul>
+                <li><a href="../client/gui-wrapper.html">GUI Wrappers</a></li>
+                <li><a href="../client/icon.html">Icon</a></li>
+                <li><a href="../client/cinematic.html">Cinematic</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="content">
+        <h1>Signal</h1>
+        <p class="subtitle">A fast, type-safe custom event implementation for Luau</p>
+
+        <section>
+            <h2>Overview</h2>
+            <p>Signal is a custom event implementation that provides an alternative to Roblox's built-in events (BindableEvents). Signals offer better performance, type safety, and more control over event handling.</p>
+
+            <div class="feature-card">
+                <h3>Why Use Signals?</h3>
+                <ul>
+                    <li><strong>Performance:</strong> Faster than BindableEvents with optimized connection handling</li>
+                    <li><strong>Type Safety:</strong> Full Luau type support with generic parameters</li>
+                    <li><strong>Memory Efficient:</strong> Thread pooling and efficient connection management</li>
+                    <li><strong>Control:</strong> Manual cleanup, deferred firing, and connection management</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>Basic Usage</h2>
+            <pre><code class="language-lua">local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ModuleUtils = require(ReplicatedStorage.Utilities.ModuleUtils)
+
+-- Create a new signal
+local mySignal = ModuleUtils.Signal.new()
+
+-- Connect a listener
+local connection = mySignal:Connect(function(message, value)
+    print("Received:", message, value)
+end)
+
+-- Fire the signal
+mySignal:Fire("Hello", 42)
+-- Output: Received: Hello 42
+
+-- Disconnect when done
+connection:Disconnect()</code></pre>
+        </section>
+
+        <section>
+            <h2>API Reference</h2>
+
+            <div class="api-section">
+                <h4>Signal.new() → Signal</h4>
+                <p>Creates and returns a new Signal object.</p>
+                <pre><code class="language-lua">local signal = ModuleUtils.Signal.new()</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Signal:Connect(callback: function) → SignalConnection</h4>
+                <p>Connects a callback function to the signal. The callback will be called whenever the signal is fired.</p>
+                <div class="parameters">
+                    <strong>Parameters:</strong>
+                    <ul class="parameter-list">
+                        <li><code>callback</code> - Function to call when signal fires</li>
+                    </ul>
+                </div>
+                <div class="returns">
+                    <strong>Returns:</strong> <code>SignalConnection</code> - Connection object with Disconnect and Reconnect methods
+                </div>
+                <pre><code class="language-lua">local connection = signal:Connect(function(arg1, arg2)
+    print(arg1, arg2)
+end)</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Signal:Once(callback: function) → SignalConnection</h4>
+                <p>Connects a callback that will only fire once, then automatically disconnect.</p>
+                <pre><code class="language-lua">signal:Once(function(data)
+    print("This will only run once:", data)
+end)
+
+signal:Fire("First")  -- Prints
+signal:Fire("Second") -- Does not print</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Signal:Fire(...args) → void</h4>
+                <p>Fires the signal immediately, calling all connected callbacks with the provided arguments. Uses <code>task.spawn()</code> for execution.</p>
+                <pre><code class="language-lua">signal:Fire("arg1", "arg2", 123)</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Signal:FireDefer(...args) → void</h4>
+                <p>Fires the signal using <code>task.defer()</code>, which defers execution to the next resumption point. This is safer for signals that might cause re-entrancy issues.</p>
+                <pre><code class="language-lua">signal:FireDefer("deferred", "execution")</code></pre>
+                <div class="tip">
+                    <strong>Tip:</strong> Use FireDefer when firing signals that might trigger code that fires the same signal again, preventing stack overflow.
+                </div>
+            </div>
+
+            <div class="api-section">
+                <h4>Signal:Wait() → ...args</h4>
+                <p>Yields the current thread until the signal is fired, then returns the arguments passed to Fire.</p>
+                <pre><code class="language-lua">task.spawn(function()
+    local arg1, arg2 = signal:Wait()
+    print("Signal fired with:", arg1, arg2)
+end)
+
+signal:Fire("data1", "data2")</code></pre>
+                <div class="warning">
+                    <strong>Warning:</strong> This yields the thread. Make sure you're not calling this on the main thread in a way that would freeze your game.
+                </div>
+            </div>
+
+            <div class="api-section">
+                <h4>Signal:DisconnectAll() → void</h4>
+                <p>Disconnects all connections to this signal.</p>
+                <pre><code class="language-lua">signal:DisconnectAll()</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Signal:Destroy() → void</h4>
+                <p>Destroys the signal, disconnecting all connections and cleaning up resources.</p>
+                <pre><code class="language-lua">signal:Destroy()</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Connection:Disconnect() → void</h4>
+                <p>Disconnects a specific connection from its signal.</p>
+                <pre><code class="language-lua">local connection = signal:Connect(callback)
+connection:Disconnect()</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Connection:Reconnect() → void</h4>
+                <p>Reconnects a previously disconnected connection.</p>
+                <pre><code class="language-lua">local connection = signal:Connect(callback)
+connection:Disconnect()
+connection:Reconnect() -- Now active again</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Connection.Connected → boolean</h4>
+                <p>Property that indicates whether the connection is currently active.</p>
+                <pre><code class="language-lua">if connection.Connected then
+    print("Connection is active")
+end</code></pre>
+            </div>
+        </section>
+
+        <section>
+            <h2>Type Safety</h2>
+            <p>Signals support full Luau type annotations for better autocomplete and type checking.</p>
+
+            <pre><code class="language-lua">-- Define a typed signal
+local playerJoined: ModuleUtils.Signal&lt;Player, number&gt; = ModuleUtils.Signal.new()
+
+-- Autocomplete will know the parameter types
+playerJoined:Connect(function(player: Player, level: number)
+    print(player.Name .. " joined at level " .. level)
+end)
+
+-- Type checking ensures correct arguments
+playerJoined:Fire(somePlayer, 10) -- ✅ Correct
+-- playerJoined:Fire("string", "wrong") -- ❌ Type error</code></pre>
+        </section>
+
+        <section>
+            <h2>Advanced Examples</h2>
+
+            <div class="api-section">
+                <h3>Event System for Game Objects</h3>
+                <pre><code class="language-lua">local Enemy = {}
+Enemy.__index = Enemy
+
+function Enemy.new()
+    local self = setmetatable({}, Enemy)
+    
+    -- Create signals for different events
+    self.Died = ModuleUtils.Signal.new()
+    self.HealthChanged = ModuleUtils.Signal.new()
+    self.Attacked = ModuleUtils.Signal.new()
+    
+    self.Health = 100
+    self.MaxHealth = 100
+    
+    return self
+end
+
+function Enemy:TakeDamage(amount)
+    self.Health = math.max(0, self.Health - amount)
+    self.HealthChanged:Fire(self.Health, self.MaxHealth)
+    
+    if self.Health <= 0 then
+        self.Died:Fire(self)
+    end
+end
+
+function Enemy:Destroy()
+    self.Died:Destroy()
+    self.HealthChanged:Destroy()
+    self.Attacked:Destroy()
+end
+
+-- Usage
+local enemy = Enemy.new()
+
+enemy.HealthChanged:Connect(function(health, maxHealth)
+    print(string.format("Health: %d/%d", health, maxHealth))
+end)
+
+enemy.Died:Once(function(dyingEnemy)
+    print("Enemy died!")
+    dyingEnemy:Destroy()
+end)
+
+enemy:TakeDamage(30) -- Health: 70/100
+enemy:TakeDamage(80) -- Health: 0/100, Enemy died!</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h3>State Management System</h3>
+                <pre><code class="language-lua">local StateManager = {}
+StateManager.__index = StateManager
+
+function StateManager.new(initialState)
+    local self = setmetatable({}, StateManager)
+    
+    self.StateChanged = ModuleUtils.Signal.new()
+    self._state = initialState or {}
+    
+    return self
+end
+
+function StateManager:Get(key)
+    return self._state[key]
+end
+
+function StateManager:Set(key, value)
+    local oldValue = self._state[key]
+    if oldValue ~= value then
+        self._state[key] = value
+        self.StateChanged:Fire(key, value, oldValue)
+    end
+end
+
+function StateManager:Watch(key, callback)
+    return self.StateChanged:Connect(function(changedKey, newValue, oldValue)
+        if changedKey == key then
+            callback(newValue, oldValue)
+        end
+    end)
+end
+
+-- Usage
+local state = StateManager.new({ coins = 0, level = 1 })
+
+-- Watch for coin changes
+state:Watch("coins", function(newCoins, oldCoins)
+    print(string.format("Coins: %d → %d", oldCoins, newCoins))
+end)
+
+state:Set("coins", 100) -- Coins: 0 → 100
+state:Set("coins", 150) -- Coins: 100 → 150</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h3>Debounced Input Handler</h3>
+                <pre><code class="language-lua">local function createDebouncedSignal(delay)
+    local signal = ModuleUtils.Signal.new()
+    local lastFireTime = 0
+    
+    return {
+        Fire = function(...)
+            local now = os.clock()
+            if now - lastFireTime >= delay then
+                lastFireTime = now
+                signal:Fire(...)
+            end
+        end,
+        Connect = function(_, callback)
+            return signal:Connect(callback)
+        end
+    }
+end
+
+-- Usage
+local buttonClicked = createDebouncedSignal(0.5) -- 0.5 second debounce
+
+buttonClicked:Connect(function()
+    print("Button clicked!")
+end)
+
+-- Rapid clicks - only first one fires
+buttonClicked:Fire() -- Prints
+buttonClicked:Fire() -- Ignored
+buttonClicked:Fire() -- Ignored
+task.wait(0.6)
+buttonClicked:Fire() -- Prints</code></pre>
+            </div>
+        </section>
+
+        <section>
+            <h2>Best Practices</h2>
+            
+            <div class="category-section">
+                <h3>✅ Do's</h3>
+                <ul>
+                    <li>Always disconnect connections when no longer needed</li>
+                    <li>Use Trove to manage signal connections automatically</li>
+                    <li>Use type annotations for better autocomplete and safety</li>
+                    <li>Use FireDefer for signals that might cause re-entrancy</li>
+                    <li>Destroy signals when the object they belong to is destroyed</li>
+                </ul>
+            </div>
+
+            <div class="category-section">
+                <h3>❌ Don'ts</h3>
+                <ul>
+                    <li>Don't fire signals in tight loops without throttling/debouncing</li>
+                    <li>Don't forget to handle signal cleanup (memory leaks!)</li>
+                    <li>Don't use Wait() on the main thread in performance-critical code</li>
+                    <li>Don't connect the same callback multiple times unintentionally</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>Performance Notes</h2>
+            <p>Signals are highly optimized for performance:</p>
+            <ul>
+                <li><strong>Thread Pooling:</strong> Reuses threads instead of creating new ones</li>
+                <li><strong>Linked List:</strong> Efficient connection storage and iteration</li>
+                <li><strong>Optimized:</strong> Uses <code>--!optimize 2</code> and <code>--!native</code> flags</li>
+                <li><strong>Zero Allocation:</strong> Minimal garbage collection pressure during firing</li>
+            </ul>
+
+            <div class="info">
+                <strong>Benchmark:</strong> Signals are typically 2-3x faster than BindableEvents for most use cases.
+            </div>
+        </section>
+
+        <section class="next-steps">
+            <h2>Related</h2>
+            <div class="step-cards">
+                <a href="trove.html" class="step-card">
+                    <h3>Trove</h3>
+                    <p>Use Trove to automatically manage signal connections</p>
+                </a>
+                <a href="promise.html" class="step-card">
+                    <h3>Promise</h3>
+                    <p>Handle asynchronous operations with Promises</p>
+                </a>
+                <a href="../quick-start.html" class="step-card">
+                    <h3>Quick Start</h3>
+                    <p>See signals in action with complete examples</p>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/lua.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

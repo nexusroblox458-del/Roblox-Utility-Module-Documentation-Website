@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trove - Crusherfire Utility Modules</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="logo">
+            <h2>🔧 Utility Modules</h2>
+        </div>
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../installation.html">Installation</a></li>
+                <li><a href="../quick-start.html">Quick Start</a></li>
+            </ul>
+        </div>
+        <div class="nav-section">
+            <h3>Module Utils</h3>
+            <ul>
+                <li><a href="signal.html">Signal</a></li>
+                <li><a href="trove.html" class="active">Trove</a></li>
+                <li><a href="spring.html">Spring</a></li>
+                <li><a href="promise.html">Promise</a></li>
+                <li><a href="binder.html">Binder</a></li>
+                <li><a href="timer.html">Timer</a></li>
+                <li><a href="more-modules.html">More Modules...</a></li>
+            </ul>
+        </div>
+        <div class="nav-section">
+            <h3>Function Utils</h3>
+            <ul>
+                <li><a href="../functions/table.html">Table</a></li>
+                <li><a href="../functions/vector.html">Vector</a></li>
+                <li><a href="../functions/math.html">Math</a></li>
+                <li><a href="../functions/color.html">Color</a></li>
+            </ul>
+        </div>
+        <div class="nav-section">
+            <h3>Client Utils</h3>
+            <ul>
+                <li><a href="../client/gui-wrapper.html">GUI Wrappers</a></li>
+                <li><a href="../client/icon.html">Icon</a></li>
+                <li><a href="../client/cinematic.html">Cinematic</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="content">
+        <h1>Trove</h1>
+        <p class="subtitle">Automatic resource cleanup and lifecycle management</p>
+
+        <section>
+            <h2>Overview</h2>
+            <p>Trove is a powerful object lifecycle manager that automatically cleans up resources when they're no longer needed. It prevents memory leaks by tracking connections, instances, and other objects that need cleanup.</p>
+
+            <div class="feature-card">
+                <h3>Why Use Trove?</h3>
+                <ul>
+                    <li><strong>Prevent Memory Leaks:</strong> Automatically cleanup connections and objects</li>
+                    <li><strong>Cleaner Code:</strong> Centralize cleanup logic instead of scattering it</li>
+                    <li><strong>Flexible:</strong> Works with instances, connections, functions, threads, and more</li>
+                    <li><strong>Nested Management:</strong> Create sub-troves for hierarchical cleanup</li>
+                </ul>
+            </div>
+
+            <div class="warning">
+                <strong>Common Problem Trove Solves:</strong> Without Trove, you often forget to disconnect connections or destroy instances, leading to memory leaks and unexpected behavior.
+            </div>
+        </section>
+
+        <section>
+            <h2>Basic Usage</h2>
+            <pre><code class="language-lua">local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ModuleUtils = require(ReplicatedStorage.Utilities.ModuleUtils)
+
+-- Create a trove
+local trove = ModuleUtils.Trove.new()
+
+-- Add objects to cleanup
+local part = Instance.new("Part")
+part.Parent = workspace
+trove:Add(part) -- Will be destroyed when trove is cleaned
+
+local signal = ModuleUtils.Signal.new()
+trove:Add(signal) -- Will be destroyed when trove is cleaned
+
+-- Connect events
+trove:Connect(signal, function()
+    print("Signal fired!")
+end)
+
+-- Clean up everything at once
+trove:Destroy()
+-- Part destroyed, signal destroyed, connections disconnected</code></pre>
+        </section>
+
+        <section>
+            <h2>API Reference</h2>
+
+            <div class="api-section">
+                <h4>Trove.new() → Trove</h4>
+                <p>Creates and returns a new Trove object.</p>
+                <pre><code class="language-lua">local trove = ModuleUtils.Trove.new()</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Trove:Add(object, cleanupMethod?) → object</h4>
+                <p>Adds an object to the trove for automatic cleanup. Returns the object so you can use it inline.</p>
+                <div class="parameters">
+                    <strong>Parameters:</strong>
+                    <ul class="parameter-list">
+                        <li><code>object</code> - The object to track (Instance, connection, table with cleanup method, function, thread)</li>
+                        <li><code>cleanupMethod</code> (optional) - Custom cleanup method name (defaults to "Destroy" for instances, "Disconnect" for connections)</li>
+                    </ul>
+                </div>
+                <pre><code class="language-lua">-- Add an instance
+local part = trove:Add(Instance.new("Part"))
+
+-- Add a connection
+local connection = trove:Add(workspace.ChildAdded:Connect(callback))
+
+-- Add a cleanup function
+trove:Add(function()
+    print("Cleaning up!")
+end)
+
+-- Add with custom cleanup method
+local customObject = { cleanup = function() end }
+trove:Add(customObject, "cleanup")</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Trove:Remove(object) → boolean</h4>
+                <p>Removes an object from the trove without cleaning it up. Returns true if the object was found and removed.</p>
+                <pre><code class="language-lua">local part = trove:Add(Instance.new("Part"))
+trove:Remove(part) -- Part is no longer tracked, but not destroyed</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Trove:Connect(signal, callback) → SignalConnection</h4>
+                <p>Connects to a signal and automatically tracks the connection for cleanup.</p>
+                <pre><code class="language-lua">local mySignal = ModuleUtils.Signal.new()
+
+trove:Connect(mySignal, function(arg)
+    print("Signal fired:", arg)
+end)
+
+-- Connection will be automatically disconnected when trove is destroyed</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Trove:BindToRenderStep(name, priority, callback) → void</h4>
+                <p>Binds a function to RenderStep and automatically unbinds on cleanup.</p>
+                <pre><code class="language-lua">trove:BindToRenderStep("MyUpdate", Enum.RenderPriority.Camera.Value, function(deltaTime)
+    -- Update logic
+end)
+
+-- Automatically unbound when trove is destroyed</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Trove:AddPromise(promise) → Promise</h4>
+                <p>Adds a Promise to the trove. The promise will be cancelled when the trove is cleaned.</p>
+                <pre><code class="language-lua">local promise = someAsyncFunction()
+trove:AddPromise(promise)
+
+-- Promise will be cancelled if trove is destroyed before it resolves</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Trove:Construct(class, ...args) → object</h4>
+                <p>Constructs a new object and adds it to the trove. Works with tables that have a <code>new</code> method or functions.</p>
+                <pre><code class="language-lua">-- Construct a Signal and add it
+local signal = trove:Construct(ModuleUtils.Signal)
+
+-- Construct an Instance
+local part = trove:Construct(Instance, "Part")
+part.Parent = workspace
+
+-- Construct from a function
+local obj = trove:Construct(function()
+    return { cleanup = function() print("cleaned") end }
+end)</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Trove:Clone(instance) → Instance</h4>
+                <p>Clones an instance and adds the clone to the trove.</p>
+                <pre><code class="language-lua">local template = ReplicatedStorage.PartTemplate
+local clone = trove:Clone(template)
+clone.Parent = workspace</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Trove:Extend() → Trove</h4>
+                <p>Creates a new sub-trove and adds it to the parent trove. When the parent is cleaned, the sub-trove is also cleaned.</p>
+                <pre><code class="language-lua">local mainTrove = ModuleUtils.Trove.new()
+local subTrove = mainTrove:Extend()
+
+subTrove:Add(somePart)
+
+-- Cleaning mainTrove also cleans subTrove
+mainTrove:Destroy()</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Trove:AttachToInstance(instance) → RBXScriptConnection</h4>
+                <p>Attaches the trove to an instance's lifecycle. The trove will be destroyed when the instance is destroyed.</p>
+                <pre><code class="language-lua">local part = Instance.new("Part")
+part.Parent = workspace
+
+local trove = ModuleUtils.Trove.new()
+trove:AttachToInstance(part)
+
+-- When part is destroyed, trove is automatically destroyed too
+part:Destroy()</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Trove:Clean() → void</h4>
+                <p>Cleans up all tracked objects but keeps the trove usable for adding new objects.</p>
+                <pre><code class="language-lua">trove:Add(somePart)
+trove:Add(someConnection)
+
+trove:Clean() -- Cleans everything
+
+-- Can still use the trove
+trove:Add(anotherPart)</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Trove:Destroy() → void</h4>
+                <p>Cleans up all tracked objects and destroys the trove. The trove cannot be used after this.</p>
+                <pre><code class="language-lua">trove:Destroy()
+-- trove:Add() -- ERROR: Cannot use after destroy</code></pre>
+            </div>
+        </section>
+
+        <section>
+            <h2>Advanced Examples</h2>
+
+            <div class="api-section">
+                <h3>Component Class with Trove</h3>
+                <pre><code class="language-lua">local Component = {}
+Component.__index = Component
+
+function Component.new(instance)
+    local self = setmetatable({}, Component)
+    
+    self.Instance = instance
+    self.Trove = ModuleUtils.Trove.new()
+    
+    -- Attach trove to instance lifecycle
+    self.Trove:AttachToInstance(instance)
+    
+    -- Create signals
+    self.Activated = self.Trove:Construct(ModuleUtils.Signal)
+    self.Updated = self.Trove:Construct(ModuleUtils.Signal)
+    
+    -- Create UI
+    local gui = self.Trove:Clone(ReplicatedStorage.GuiTemplate)
+    gui.Parent = instance
+    
+    -- Connect events
+    self.Trove:Connect(instance.Touched, function(hit)
+        self.Activated:Fire(hit)
+    end)
+    
+    -- Bind to RenderStep
+    self.Trove:BindToRenderStep("ComponentUpdate", 200, function(dt)
+        self:Update(dt)
+    end)
+    
+    return self
+end
+
+function Component:Update(dt)
+    self.Updated:Fire(dt)
+end
+
+function Component:Destroy()
+    self.Trove:Destroy()
+end
+
+-- Usage
+local component = Component.new(workspace.Part)
+-- When workspace.Part is destroyed, everything cleans up automatically!</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h3>Resource Pool with Trove</h3>
+                <pre><code class="language-lua">local ResourcePool = {}
+ResourcePool.__index = ResourcePool
+
+function ResourcePool.new(template, initialSize)
+    local self = setmetatable({}, ResourcePool)
+    
+    self.Template = template
+    self.Trove = ModuleUtils.Trove.new()
+    self.Available = {}
+    self.InUse = {}
+    
+    -- Pre-create resources
+    for i = 1, initialSize do
+        local resource = self:CreateResource()
+        table.insert(self.Available, resource)
+    end
+    
+    return self
+end
+
+function ResourcePool:CreateResource()
+    local resource = self.Trove:Clone(self.Template)
+    resource.Parent = nil
+    return resource
+end
+
+function ResourcePool:Get()
+    local resource = table.remove(self.Available)
+    if not resource then
+        resource = self:CreateResource()
+    end
+    
+    self.InUse[resource] = true
+    return resource
+end
+
+function ResourcePool:Return(resource)
+    if self.InUse[resource] then
+        self.InUse[resource] = nil
+        resource.Parent = nil
+        table.insert(self.Available, resource)
+    end
+end
+
+function ResourcePool:Destroy()
+    self.Trove:Destroy()
+end
+
+-- Usage
+local pool = ResourcePool.new(ReplicatedStorage.Bullet, 50)
+
+-- Get a bullet
+local bullet = pool:Get()
+bullet.Parent = workspace
+
+-- Return it when done
+pool:Return(bullet)
+
+-- Clean up entire pool
+pool:Destroy()</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h3>State Machine with Trove</h3>
+                <pre><code class="language-lua">local StateMachine = {}
+StateMachine.__index = StateMachine
+
+function StateMachine.new()
+    local self = setmetatable({}, StateMachine)
+    
+    self.MainTrove = ModuleUtils.Trove.new()
+    self.StateTrove = nil -- Current state's trove
+    self.CurrentState = nil
+    self.States = {}
+    
+    return self
+end
+
+function StateMachine:AddState(name, enterCallback, exitCallback)
+    self.States[name] = {
+        Enter = enterCallback,
+        Exit = exitCallback
+    }
+end
+
+function StateMachine:ChangeState(stateName)
+    -- Clean up previous state
+    if self.StateTrove then
+        self.StateTrove:Destroy()
+    end
+    
+    -- Exit current state
+    if self.CurrentState and self.States[self.CurrentState].Exit then
+        self.States[self.CurrentState].Exit()
+    end
+    
+    -- Create new trove for this state
+    self.StateTrove = self.MainTrove:Extend()
+    self.CurrentState = stateName
+    
+    -- Enter new state
+    if self.States[stateName] and self.States[stateName].Enter then
+        self.States[stateName].Enter(self.StateTrove)
+    end
+end
+
+function StateMachine:Destroy()
+    if self.CurrentState and self.States[self.CurrentState].Exit then
+        self.States[self.CurrentState].Exit()
+    end
+    self.MainTrove:Destroy()
+end
+
+-- Usage
+local fsm = StateMachine.new()
+
+fsm:AddState("Idle", function(trove)
+    print("Entering Idle")
+    
+    -- Resources specific to Idle state
+    local idleAnim = trove:Add(Instance.new("Animation"))
+    trove:Connect(someEvent, function()
+        print("Idle event")
+    end)
+end)
+
+fsm:AddState("Running", function(trove)
+    print("Entering Running")
+    
+    -- Different resources for Running state
+    local runAnim = trove:Add(Instance.new("Animation"))
+end)
+
+fsm:ChangeState("Idle")   -- Enters Idle
+fsm:ChangeState("Running") -- Exits Idle, cleans up Idle resources, Enters Running</code></pre>
+            </div>
+        </section>
+
+        <section>
+            <h2>Best Practices</h2>
+            
+            <div class="category-section">
+                <h3>✅ Do's</h3>
+                <ul>
+                    <li>Use one Trove per object/component for lifecycle management</li>
+                    <li>Use <code>Extend()</code> for hierarchical cleanup (parent/child relationships)</li>
+                    <li>Use <code>AttachToInstance()</code> to tie trove lifecycle to an instance</li>
+                    <li>Add all connections to the trove instead of storing them separately</li>
+                    <li>Use <code>Construct()</code> for objects that need cleanup</li>
+                </ul>
+            </div>
+
+            <div class="category-section">
+                <h3>❌ Don'ts</h3>
+                <ul>
+                    <li>Don't forget to call <code>Destroy()</code> when you're done</li>
+                    <li>Don't manually disconnect connections that are in a trove (trove handles it)</li>
+                    <li>Don't add the same object twice (it will be cleaned twice)</li>
+                    <li>Don't use a trove after calling <code>Destroy()</code> on it</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>Common Patterns</h2>
+
+            <div class="api-section">
+                <h3>Pattern: Class with Lifecycle</h3>
+                <pre><code class="language-lua">local MyClass = {}
+MyClass.__index = MyClass
+
+function MyClass.new()
+    local self = setmetatable({}, MyClass)
+    self.Trove = ModuleUtils.Trove.new()
+    -- Add all resources to trove
+    return self
+end
+
+function MyClass:Destroy()
+    self.Trove:Destroy()
+end</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h3>Pattern: Temporary Resources</h3>
+                <pre><code class="language-lua">local function spawnEffect(position)
+    local trove = ModuleUtils.Trove.new()
+    
+    local particles = trove:Clone(ReplicatedStorage.Effect)
+    particles.Parent = workspace
+    particles.Position = position
+    
+    task.delay(2, function()
+        trove:Destroy() -- Clean up after 2 seconds
+    end)
+end</code></pre>
+            </div>
+        </section>
+
+        <section class="next-steps">
+            <h2>Related</h2>
+            <div class="step-cards">
+                <a href="signal.html" class="step-card">
+                    <h3>Signal</h3>
+                    <p>Use Trove to manage Signal connections</p>
+                </a>
+                <a href="binder.html" class="step-card">
+                    <h3>Binder</h3>
+                    <p>Binder uses Trove internally for component lifecycle</p>
+                </a>
+                <a href="../quick-start.html" class="step-card">
+                    <h3>Quick Start</h3>
+                    <p>See Trove in real-world examples</p>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/lua.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

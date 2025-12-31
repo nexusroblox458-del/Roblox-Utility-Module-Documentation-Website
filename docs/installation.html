@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Installation - Crusherfire Utility Modules</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="logo">
+            <h2>🔧 Utility Modules</h2>
+        </div>
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="installation.html" class="active">Installation</a></li>
+                <li><a href="quick-start.html">Quick Start</a></li>
+            </ul>
+        </div>
+        <div class="nav-section">
+            <h3>Module Utils</h3>
+            <ul>
+                <li><a href="modules/signal.html">Signal</a></li>
+                <li><a href="modules/trove.html">Trove</a></li>
+                <li><a href="modules/spring.html">Spring</a></li>
+                <li><a href="modules/promise.html">Promise</a></li>
+                <li><a href="modules/binder.html">Binder</a></li>
+                <li><a href="modules/timer.html">Timer</a></li>
+                <li><a href="modules/scheduler.html">Scheduler</a></li>
+                <li><a href="modules/cache.html">Cache</a></li>
+                <li><a href="modules/logger.html">Logger</a></li>
+                <li><a href="modules/quaternion.html">Quaternion</a></li>
+                <li><a href="modules/proxy.html">Proxy</a></li>
+                <li><a href="modules/more-modules.html">More Modules...</a></li>
+            </ul>
+        </div>
+        <div class="nav-section">
+            <h3>Function Utils</h3>
+            <ul>
+                <li><a href="functions/table.html">Table</a></li>
+                <li><a href="functions/vector.html">Vector</a></li>
+                <li><a href="functions/math.html">Math</a></li>
+                <li><a href="functions/color.html">Color</a></li>
+                <li><a href="functions/format.html">Format</a></li>
+                <li><a href="functions/character.html">Character</a></li>
+                <li><a href="functions/player.html">Player</a></li>
+                <li><a href="functions/more-functions.html">More Functions...</a></li>
+            </ul>
+        </div>
+        <div class="nav-section">
+            <h3>Client Utils</h3>
+            <ul>
+                <li><a href="client/gui-wrapper.html">GUI Wrappers</a></li>
+                <li><a href="client/icon.html">Icon</a></li>
+                <li><a href="client/cinematic.html">Cinematic</a></li>
+                <li><a href="client/easy-visuals.html">Easy Visuals</a></li>
+                <li><a href="client/lightning.html">Lightning Effects</a></li>
+                <li><a href="client/parallax.html">Parallax Windows</a></li>
+                <li><a href="client/streamable.html">Streamable</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="content">
+        <h1>Installation</h1>
+        <p>There are several ways to add Crusherfire Utility Modules to your Roblox project. Choose the method that works best for your workflow.</p>
+
+        <section>
+            <h2>Method 1: Direct File Copy (Recommended for Beginners)</h2>
+            <p>The simplest way to get started is to copy the utility modules directly into your Roblox project.</p>
+            
+            <div class="step-card">
+                <h3>Step 1: Download the Utilities</h3>
+                <p>Download or clone the repository from GitHub:</p>
+                <pre><code class="language-bash">git clone https://github.com/yourusername/crusherfire-utility-modules.git</code></pre>
+            </div>
+
+            <div class="step-card">
+                <h3>Step 2: Copy to Your Project</h3>
+                <p>Copy the <code>Utilities</code> folder from <code>src/Shared/Utilities</code> into your Roblox project's ReplicatedStorage or ServerScriptService.</p>
+                <p><strong>Recommended location:</strong> <code>ReplicatedStorage.Utilities</code></p>
+            </div>
+
+            <div class="step-card">
+                <h3>Step 3: Require the Modules</h3>
+                <p>In your scripts, require the utilities you need:</p>
+                <pre><code class="language-lua">local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ModuleUtils = require(ReplicatedStorage.Utilities.ModuleUtils)
+local FunctionUtils = require(ReplicatedStorage.Utilities.FunctionUtils)
+
+-- Now you can use them!
+local Signal = ModuleUtils.Signal.new()
+local tableUtil = FunctionUtils.Table</code></pre>
+            </div>
+        </section>
+
+        <section>
+            <h2>Method 2: Using Wally (Package Manager)</h2>
+            <p>If you're using Wally, the Roblox package manager, you can add this library as a dependency.</p>
+            
+            <div class="warning">
+                <strong>Note:</strong> If the package isn't published to Wally yet, you'll need to use one of the other installation methods.
+            </div>
+
+            <div class="step-card">
+                <h3>Add to wally.toml</h3>
+                <pre><code class="language-toml">[dependencies]
+CrusherfireUtils = "yourusername/crusherfire-utils@1.0.0"</code></pre>
+            </div>
+
+            <div class="step-card">
+                <h3>Install Dependencies</h3>
+                <pre><code class="language-bash">wally install</code></pre>
+            </div>
+        </section>
+
+        <section>
+            <h2>Method 3: Using Rojo (Sync from Filesystem)</h2>
+            <p>If you're using Rojo for development, you can add the utilities as a submodule or direct copy in your file structure.</p>
+
+            <div class="step-card">
+                <h3>Add to Your Rojo Project</h3>
+                <p>Place the utilities in your source folder and update your <code>default.project.json</code>:</p>
+                <pre><code class="language-json">{
+  "name": "YourProject",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Utilities": {
+        "$path": "src/Shared/Utilities"
+      }
+    }
+  }
+}</code></pre>
+            </div>
+
+            <div class="step-card">
+                <h3>Sync to Roblox</h3>
+                <pre><code class="language-bash">rojo serve</code></pre>
+            </div>
+        </section>
+
+        <section>
+            <h2>Verifying Installation</h2>
+            <p>To verify everything is working correctly, create a test script:</p>
+            
+            <pre><code class="language-lua">-- Test script
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ModuleUtils = require(ReplicatedStorage.Utilities.ModuleUtils)
+
+-- Test Signal
+local testSignal = ModuleUtils.Signal.new()
+local connection = testSignal:Connect(function(message)
+    print("Signal works!", message)
+end)
+
+testSignal:Fire("Installation successful!")
+connection:Disconnect()
+
+print("✅ Crusherfire Utilities are installed correctly!")</code></pre>
+
+            <p>If you see the success message, you're ready to go!</p>
+        </section>
+
+        <section>
+            <h2>Project Structure</h2>
+            <p>After installation, your project should have this structure:</p>
+            <pre><code>ReplicatedStorage/
+├── Utilities/
+│   ├── ModuleUtils/
+│   │   ├── _Signal.luau
+│   │   ├── _Trove.luau
+│   │   ├── _Promise/
+│   │   ├── _Spring.luau
+│   │   ├── ... (other modules)
+│   │   └── init.luau
+│   ├── FunctionUtils/
+│   │   ├── _table.luau
+│   │   ├── _vector.luau
+│   │   ├── _math/
+│   │   ├── ... (other functions)
+│   │   └── init.luau
+│   ├── ClientModuleUtils/
+│   │   ├── _Icon/
+│   │   ├── _EasyVisuals/
+│   │   ├── ... (other client utils)
+│   │   └── init.luau
+│   └── GlobalTypes.luau</code></pre>
+        </section>
+
+        <section>
+            <h2>Dependencies</h2>
+            <p>The Crusherfire Utility Modules are mostly self-contained. However, some modules have specific requirements:</p>
+            
+            <ul>
+                <li><strong>No external dependencies:</strong> Most utilities work standalone</li>
+                <li><strong>Luau type checking:</strong> Full type support with <code>--!strict</code> mode</li>
+                <li><strong>Roblox services:</strong> Some utilities use standard Roblox services (e.g., RunService, UserInputService)</li>
+            </ul>
+
+            <div class="info">
+                <strong>Tip:</strong> The utilities are designed to be modular. You can use individual modules without importing everything!
+            </div>
+        </section>
+
+        <section class="next-steps">
+            <h2>Next Steps</h2>
+            <div class="step-cards">
+                <a href="quick-start.html" class="step-card">
+                    <h3>Quick Start Guide</h3>
+                    <p>Learn the basics with a simple tutorial</p>
+                </a>
+                <a href="modules/signal.html" class="step-card">
+                    <h3>Explore Signal</h3>
+                    <p>Start with the most commonly used module</p>
+                </a>
+                <a href="modules/trove.html" class="step-card">
+                    <h3>Learn Trove</h3>
+                    <p>Master resource cleanup and lifecycle management</p>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/lua.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>

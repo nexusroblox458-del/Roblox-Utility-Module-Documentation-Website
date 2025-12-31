@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Table Utils - Crusherfire Utility Modules</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="logo">
+            <h2>🔧 Utility Modules</h2>
+        </div>
+        <div class="nav-section">
+            <h3>Getting Started</h3>
+            <ul>
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../installation.html">Installation</a></li>
+                <li><a href="../quick-start.html">Quick Start</a></li>
+            </ul>
+        </div>
+        <div class="nav-section">
+            <h3>Module Utils</h3>
+            <ul>
+                <li><a href="../modules/signal.html">Signal</a></li>
+                <li><a href="../modules/trove.html">Trove</a></li>
+                <li><a href="../modules/more-modules.html">More Modules...</a></li>
+            </ul>
+        </div>
+        <div class="nav-section">
+            <h3>Function Utils</h3>
+            <ul>
+                <li><a href="table.html" class="active">Table</a></li>
+                <li><a href="vector.html">Vector</a></li>
+                <li><a href="math.html">Math</a></li>
+                <li><a href="color.html">Color</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="content">
+        <h1>Table Utilities</h1>
+        <p class="subtitle">Advanced table manipulation functions inspired by JavaScript and Python</p>
+
+        <section>
+            <h2>Overview</h2>
+            <p>The Table utility provides a comprehensive set of functions for working with Lua tables. These functions bring familiar array/list operations from languages like JavaScript and Python to Luau.</p>
+
+            <div class="feature-card">
+                <h3>Key Features</h3>
+                <ul>
+                    <li><strong>Functional Programming:</strong> Map, Filter, Reduce, and more</li>
+                    <li><strong>Immutable Operations:</strong> Most functions return new tables</li>
+                    <li><strong>Type Safe:</strong> Full Luau type support</li>
+                    <li><strong>Performance:</strong> Optimized for Roblox's Luau VM</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>Basic Usage</h2>
+            <pre><code class="language-lua">local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local FunctionUtils = require(ReplicatedStorage.Utilities.FunctionUtils)
+local Table = FunctionUtils.Table
+
+-- Map: Transform each element
+local numbers = {1, 2, 3, 4, 5}
+local doubled = Table.Map(numbers, function(num)
+    return num * 2
+end)
+-- Result: {2, 4, 6, 8, 10}
+
+-- Filter: Keep only matching elements
+local evens = Table.Filter(numbers, function(num)
+    return num % 2 == 0
+end)
+-- Result: {2, 4}</code></pre>
+        </section>
+
+        <section>
+            <h2>API Reference</h2>
+
+            <div class="api-section">
+                <h4>Table.Map(array, callback) → array</h4>
+                <p>Creates a new array by transforming each element using the callback function.</p>
+                <pre><code class="language-lua">local players = {"Alice", "Bob", "Charlie"}
+local greetings = Table.Map(players, function(name)
+    return "Hello, " .. name
+end)
+-- Result: {"Hello, Alice", "Hello, Bob", "Hello, Charlie"}</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Table.Filter(array, predicate) → array</h4>
+                <p>Creates a new array containing only elements that pass the predicate test.</p>
+                <pre><code class="language-lua">local scores = {45, 78, 92, 65, 88, 53}
+local passing = Table.Filter(scores, function(score)
+    return score >= 60
+end)
+-- Result: {78, 92, 65, 88}</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Table.Reduce(array, callback, initialValue) → any</h4>
+                <p>Reduces an array to a single value by applying the callback function cumulatively.</p>
+                <pre><code class="language-lua">local numbers = {1, 2, 3, 4, 5}
+local sum = Table.Reduce(numbers, function(accumulator, value)
+    return accumulator + value
+end, 0)
+-- Result: 15
+
+-- More complex example: counting occurrences
+local words = {"apple", "banana", "apple", "orange", "banana", "apple"}
+local counts = Table.Reduce(words, function(acc, word)
+    acc[word] = (acc[word] or 0) + 1
+    return acc
+end, {})
+-- Result: {apple = 3, banana = 2, orange = 1}</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Table.Find(array, predicate) → any?</h4>
+                <p>Returns the first element that passes the predicate test, or nil if none found.</p>
+                <pre><code class="language-lua">local players = {
+    {name = "Alice", level = 10},
+    {name = "Bob", level = 25},
+    {name = "Charlie", level = 15}
+}
+local highLevel = Table.Find(players, function(player)
+    return player.level >= 20
+end)
+-- Result: {name = "Bob", level = 25}</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Table.Every(array, predicate) → boolean</h4>
+                <p>Returns true if all elements pass the predicate test.</p>
+                <pre><code class="language-lua">local ages = {18, 21, 25, 30}
+local allAdults = Table.Every(ages, function(age)
+    return age >= 18
+end)
+-- Result: true</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Table.Some(array, predicate) → boolean</h4>
+                <p>Returns true if at least one element passes the predicate test.</p>
+                <pre><code class="language-lua">local scores = {45, 55, 62, 48}
+local anyPassing = Table.Some(scores, function(score)
+    return score >= 60
+end)
+-- Result: true</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Table.Copy(table, deep?) → table</h4>
+                <p>Creates a shallow or deep copy of a table.</p>
+                <pre><code class="language-lua">-- Shallow copy
+local original = {1, 2, 3}
+local copy = Table.Copy(original)
+
+-- Deep copy (copies nested tables)
+local nested = {
+    player = {name = "Alice", items = {1, 2, 3}}
+}
+local deepCopy = Table.Copy(nested, true)</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Table.Reverse(array) → array</h4>
+                <p>Returns a new array with elements in reverse order.</p>
+                <pre><code class="language-lua">local numbers = {1, 2, 3, 4, 5}
+local reversed = Table.Reverse(numbers)
+-- Result: {5, 4, 3, 2, 1}</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Table.Shuffle(array) → array</h4>
+                <p>Returns a new array with elements in random order.</p>
+                <pre><code class="language-lua">local deck = {"A", "2", "3", "4", "5"}
+local shuffled = Table.Shuffle(deck)</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Table.Flat(array, depth?) → array</h4>
+                <p>Flattens nested arrays up to the specified depth (default: 1).</p>
+                <pre><code class="language-lua">local nested = {1, {2, 3}, {4, {5, 6}}}
+local flat1 = Table.Flat(nested)
+-- Result: {1, 2, 3, 4, {5, 6}}
+
+local flat2 = Table.Flat(nested, 2)
+-- Result: {1, 2, 3, 4, 5, 6}</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Table.Reconcile(source, template) → table</h4>
+                <p>One-way sync that adds missing keys from template to source without removing existing keys. Perfect for player data migration.</p>
+                <pre><code class="language-lua">local template = {
+    coins = 0,
+    gems = 0,
+    level = 1
+}
+
+local playerData = {
+    coins = 100,
+    oldStat = 50  -- This will be preserved
+}
+
+local updated = Table.Reconcile(playerData, template)
+-- Result: {coins = 100, gems = 0, level = 1, oldStat = 50}</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h4>Table.Sync(source, template) → table</h4>
+                <p>Two-way sync that makes source match template exactly, removing extra keys.</p>
+                <div class="warning">
+                    <strong>Warning:</strong> This removes keys not in the template. Use Reconcile for player data instead.
+                </div>
+                <pre><code class="language-lua">local template = {coins = 0, gems = 0}
+local data = {coins = 100, oldStat = 50}
+local synced = Table.Sync(data, template)
+-- Result: {coins = 100, gems = 0} (oldStat removed!)</code></pre>
+            </div>
+        </section>
+
+        <section>
+            <h2>Advanced Examples</h2>
+
+            <div class="api-section">
+                <h3>Chaining Operations</h3>
+                <pre><code class="language-lua">-- Get top 3 scores from players over level 10
+local players = {
+    {name = "Alice", level = 15, score = 850},
+    {name = "Bob", level = 8, score = 920},
+    {name = "Charlie", level = 20, score = 1200},
+    {name = "Diana", level = 12, score = 950},
+}
+
+-- Filter by level, map to scores, sort, take top 3
+local highLevelPlayers = Table.Filter(players, function(p)
+    return p.level >= 10
+end)
+
+local scores = Table.Map(highLevelPlayers, function(p)
+    return p.score
+end)
+
+local sortedScores = Table.Sort(scores, function(a, b)
+    return a > b
+end)
+
+local top3 = Table.Slice(sortedScores, 1, 3)
+-- Result: {1200, 950, 850}</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h3>Data Transformation Pipeline</h3>
+                <pre><code class="language-lua">-- Transform raw data into display format
+local rawInventory = {
+    {id = 1, name = "Sword", rarity = "Epic", count = 1},
+    {id = 2, name = "Shield", rarity = "Common", count = 3},
+    {id = 3, name = "Potion", rarity = "Rare", count = 10},
+}
+
+-- Filter out common items, add display text
+local displayItems = Table.Filter(rawInventory, function(item)
+    return item.rarity ~= "Common"
+end)
+
+displayItems = Table.Map(displayItems, function(item)
+    return {
+        text = string.format("[%s] %s x%d", item.rarity, item.name, item.count),
+        sortValue = item.rarity == "Epic" and 1 or 2
+    }
+end)
+
+-- Sort by rarity
+displayItems = Table.Sort(displayItems, function(a, b)
+    return a.sortValue < b.sortValue
+end)
+
+-- Extract just the text
+local finalList = Table.Map(displayItems, function(item)
+    return item.text
+end)
+-- Result: {"[Epic] Sword x1", "[Rare] Potion x10"}</code></pre>
+            </div>
+
+            <div class="api-section">
+                <h3>Group By Pattern</h3>
+                <pre><code class="language-lua">-- Group players by team
+local players = {
+    {name = "Alice", team = "Red"},
+    {name = "Bob", team = "Blue"},
+    {name = "Charlie", team = "Red"},
+    {name = "Diana", team = "Blue"},
+}
+
+local grouped = Table.Reduce(players, function(acc, player)
+    local team = player.team
+    if not acc[team] then
+        acc[team] = {}
+    end
+    table.insert(acc[team], player.name)
+    return acc
+end, {})
+
+-- Result: {Red = {"Alice", "Charlie"}, Blue = {"Bob", "Diana"}}</code></pre>
+            </div>
+        </section>
+
+        <section>
+            <h2>Best Practices</h2>
+            
+            <div class="category-section">
+                <h3>✅ Do's</h3>
+                <ul>
+                    <li>Use immutable operations for data that shouldn't change</li>
+                    <li>Chain operations for clear data transformations</li>
+                    <li>Use Reconcile for player data migrations</li>
+                    <li>Use type annotations for better autocomplete</li>
+                    <li>Consider performance with very large arrays (>10,000 elements)</li>
+                </ul>
+            </div>
+
+            <div class="category-section">
+                <h3>❌ Don'ts</h3>
+                <ul>
+                    <li>Don't use Sync for player data (use Reconcile instead)</li>
+                    <li>Don't mutate arrays during iteration</li>
+                    <li>Don't forget these create new tables (memory considerations)</li>
+                    <li>Don't use deep copies unnecessarily (performance cost)</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>Performance Tips</h2>
+            <ul>
+                <li><strong>Batch Operations:</strong> Combine multiple operations into one loop when possible</li>
+                <li><strong>Avoid Deep Copies:</strong> Use shallow copies unless you need deep copying</li>
+                <li><strong>Early Exit:</strong> Use Find or Some instead of Filter when you only need one result</li>
+                <li><strong>Preallocate:</strong> For known sizes, preallocate tables with table.create()</li>
+            </ul>
+        </section>
+
+        <section class="next-steps">
+            <h2>Related</h2>
+            <div class="step-cards">
+                <a href="vector.html" class="step-card">
+                    <h3>Vector Utils</h3>
+                    <p>Vector3 manipulation utilities</p>
+                </a>
+                <a href="math.html" class="step-card">
+                    <h3>Math Utils</h3>
+                    <p>Extended math operations</p>
+                </a>
+                <a href="../quick-start.html" class="step-card">
+                    <h3>Quick Start</h3>
+                    <p>See table utils in action</p>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/lua.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>
